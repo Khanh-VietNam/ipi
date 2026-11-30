@@ -24,6 +24,7 @@
 | L14 | FULL_PAPER | 5 ý có AI hỗ trợ; chờ review |
 | L15 | ABSTRACT_ONLY | Nhận xét Abstract; 5 ý đọc sâu còn thiếu |
 | L24 | ABSTRACT_ONLY | Có nhận xét Abstract |
+| L25–L32 | ABSTRACT_ONLY | Đã đọc Abstract theo xác nhận của sinh viên; chưa đọc sâu |
 
 ---
 
@@ -158,6 +159,29 @@ Chưa xác nhận đọc toàn văn.
 **Reading status:** `ABSTRACT_ONLY`
 
 Chưa xác nhận đọc toàn văn.
+
+---
+
+## Additional Literature — L25–L32
+
+**Reading status:** `ABSTRACT_ONLY`
+
+**Ghi nhận:** Em xác nhận đã đọc Abstract của 8 công trình bổ sung. Chưa đọc toàn văn, chưa viết ghi chú đọc sâu và chưa kiểm chứng độc lập các kết quả thực nghiệm. AI được sử dụng để hỗ trợ tìm kiếm tài liệu và đối chiếu thông tin thư mục, DOI.
+
+| ID | Paper | DOI / Publisher link | Reading status |
+|---|---|---|---|
+| L25 | Hibernus: Sustaining Computation During Intermittent Supply for Energy-Harvesting Systems | [DOI](https://doi.org/10.1109/LES.2014.2371494) | ABSTRACT_ONLY |
+| L26 | Everything Leaves Footprints: Hardware Accelerated Intermittent Deep Inference | [DOI](https://doi.org/10.1109/TCAD.2020.3012217) | ABSTRACT_ONLY |
+| L27 | Intermittent-Aware Neural Architecture Search | [DOI](https://doi.org/10.1145/3476995) | ABSTRACT_ONLY |
+| L28 | More Is Less: Model Augmentation for Intermittent Deep Inference | [DOI](https://doi.org/10.1145/3506732) | ABSTRACT_ONLY |
+| L29 | Intermittent-Aware Neural Network Pruning | [DOI](https://doi.org/10.1109/DAC56929.2023.10247825) | ABSTRACT_ONLY |
+| L30 | MII: A Multifaceted Framework for Intermittence-Aware Inference and Scheduling | [DOI](https://doi.org/10.1109/TCAD.2024.3443710) | ABSTRACT_ONLY |
+| L31 | Catch Non-determinism If You Can: Intermittent Inference of Dynamic Neural Networks | [DOI](https://doi.org/10.1145/3757917) | ABSTRACT_ONLY |
+| L32 | BranchyNet: Fast inference via early exiting from deep neural networks | [DOI](https://doi.org/10.1109/ICPR.2016.7900006) | ABSTRACT_ONLY |
+
+Các công trình được bổ sung để mở rộng phạm vi khảo sát về intermittent computing, checkpointing, state preservation, neural architecture search, network pruning và early-exit inference.
+
+**Total literature inventory:** 20 papers (12 công trình đã có và 8 công trình bổ sung).
 
 ---
 
