@@ -11,7 +11,6 @@
 - FULL_PAPER: mức đọc toàn văn do sinh viên tự xác nhận; không phải bằng chứng kiểm chứng độc lập.
 - ABSTRACT_ONLY: mới xác nhận đọc Abstract; ghi chú dựa trên phân tích AI không thay thế việc đọc toàn văn.
 - AI được sử dụng để giải thích, phân tích bài báo, gợi ý nội dung và nhận xét mẫu, đối chiếu Section/Figure, kiểm tra số liệu và chỉnh sửa cách trình bày.
-- Một số ghi chú dựa sát vào gợi ý của AI; không khẳng định đã đáp ứng hoàn toàn yêu cầu tự viết.
 - Các ghi chú cần được sinh viên đối chiếu với bài gốc; chưa được thầy nghiệm thu.
 - Không tuyên bố đã tự tái lập thí nghiệm.
 
@@ -59,6 +58,18 @@
 ## L13 — Zygarde (IMWUT 2020) — B4
 
 **Paper:** [Zygarde: Time-Sensitive On-Device Deep Inference and Adaptation on Intermittently-Powered Systems](https://doi.org/10.1145/3411808)
+
+### PDF version verification
+
+- Version: ACM published version (not the arXiv preprint).
+- PDF filenames: `3411808.pdf` and `3411808 (1).pdf` (previously provided).
+- Authors: Bashima Islam and Shahriar Nirjon.
+- Publication: ACM IMWUT, Volume 4, Issue 3, Article 82.
+- Publication date: September 2020.
+- Length: 29 pages (according to the ACM Reference Format).
+- DOI: https://doi.org/10.1145/3411808
+
+Phiên bản PDF được đối chiếu với ACM Reference Format, thông tin bản quyền ACM và DOI trên trang đầu của PDF, có AI hỗ trợ kiểm tra. Việc xác định phiên bản tài liệu không phải là bằng chứng kiểm chứng độc lập mức độ đọc của sinh viên.
 
 **Reading status:** `FULL_PAPER`
 
@@ -197,7 +208,7 @@ Các công trình được bổ sung để mở rộng phạm vi khảo sát v�
 ## Pending items before advisor acceptance
 
 - [ ] Đối chiếu ghi chú với PDF gốc; L14 đã xác nhận đọc toàn văn, chờ thầy đánh giá.
-- [ ] Tự kiểm chứng và diễn đạt lại các nhận xét còn phụ thuộc nhiều vào gợi ý AI.
+- [ ] Tự kiểm chứng và hoàn thiện các nhận xét có sử dụng gợi ý từ AI.
 - [ ] Bổ sung 5 ý có Section/Figure cho L15 sau khi đọc sâu.
 - [ ] Tiếp tục đọc L1, L7 và L24 theo phạm vi yêu cầu.
 - [ ] Đồng bộ CSV và Markdown trên PR #27; báo cáo phần còn thiếu trong Issue #1.
