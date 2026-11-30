@@ -53,6 +53,21 @@
 
 7. **§9.4; Figure 12; §10** — Tác giả nêu khoảng 26% năng lượng SONIC dành cho lệnh điều khiển và 14% năng lượng hệ thống dành cho việc ghi chỉ số vòng lặp vào FRAM; những chi phí này vẫn đáng kể. Section 10 đề xuất nghiên cứu phần cứng hỗ trợ tốt hơn cho việc lưu chỉ số và thực thi gián đoạn. SONIC giảm việc thực hiện lại công việc nhưng vẫn tiêu tốn năng lượng cho điều khiển và cập nhật trạng thái. Theo tôi cần nghiên cứu cách giảm chi phí bảo toàn trạng thái trong suy luận gián đoạn.
 
+### Student's own understanding of L5 — 30/11/2026
+
+Vấn đề khi thiết bị mất điện là các phép tính
+trong tile chưa hoàn thành phải chạy lại.
+Khi một trong các tile cần nhiều năng lượng hơn
+khả năng tích trữ của thiết bị thì chương trình
+sẽ liên tục khởi động lại mà không hoàn thành
+(non-termination). SONIC giải quyết được vấn đề
+mất tiến độ, cải thiện hiệu năng suy luận so với
+Alpaca nhưng bản thân việc duy trì tiến độ vẫn
+tốn năng lượng.
+
+**References:** Section 6.2, Figure 6;
+Section 9.1, Figure 9; Section 9.4, Figure 12.
+
 ---
 
 ## L13 — Zygarde (IMWUT 2020) — B4
