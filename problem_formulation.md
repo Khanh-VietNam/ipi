@@ -352,6 +352,8 @@ So sánh các phương pháp phải sử dụng cùng dữ liệu đầu vào, e
 
 6. Nghiên cứu sử dụng simulation, chưa tuyên bố kết quả triển khai trên MCU thật.
 
+7. Mô hình năng lượng ban đầu bỏ qua dòng rò của tụ điện và sự phụ thuộc của hiệu suất bộ chuyển đổi vào điện áp; $\eta$ được giả định không đổi. Các giả định này cần được kiểm tra khi hiệu chỉnh simulator.
+
 ## 11. Numerical example
 
 Các giá trị dưới đây chỉ dùng minh họa, không phải số liệu thực nghiệm.
@@ -408,25 +410,67 @@ Bỏ qua năng lượng thu thêm trong quá trình ghi:
 E_2=138-30=108\ \mu J
 ```
 
-Nếu chọn PERSIST và chờ sạc đến ngưỡng bật nguồn, thời gian sạc tối thiểu theo mô hình đơn giản, bỏ qua standby power, là:
+Điện áp sau PERSIST:
 
 ```math
-T_{charge}= \frac{250-108}{0.8\times100} =1.775\ s
+V_2=\sqrt{2^2+\frac{2(108\times10^{-6})}{100\times10^{-6}}}\approx2.48\ V
 ```
 
-Deadline còn lại sau block đầu tiên là:
+Vì thiết bị đang ON và điện áp vẫn cao hơn ngưỡng tắt 2.0 V, theo quy tắc hysteresis ở Section 4, thiết bị tiếp tục ở trạng thái ON. Không cần sạc đến ngưỡng bật 3.0 V, cũng không phát sinh chi phí boot hoặc restore nếu trạng thái volatile được giữ nguyên.
+
+Công suất thu hữu ích trong ví dụ là:
+
+```math
+P_{in}=\eta P_h=0.8\times100=80\ \mu W
+```
+
+Nếu chỉ xét đủ 160 uJ cho block kế tiếp, bỏ qua standby power và biên an toàn, thời gian chờ sạc lý tưởng là:
+
+```math
+T_{charge}^{ideal}=\frac{160-108}{80}=0.65\ s
+```
+
+Deadline còn lại ngay sau block đầu tiên (trước PERSIST) là:
 
 ```math
 d=1.0-0.1=0.9\ s
 ```
 
-Do thời gian sạc lớn hơn deadline còn lại, PERSIST rồi tiếp tục không thể hoàn thành mẫu đúng hạn trong ví dụ này.
+Giả sử block tiếp theo cũng mất 0.1 s, tổng thời gian chờ và chạy block trong mô hình lý tưởng là:
 
-Giả sử EXIT cần thêm 10 uJ và 0.01 s, EXIT là hành động khả thi về năng lượng và deadline.
+```math
+T_{charge}^{ideal}+T_{comp}=0.65+0.1=0.75\ s<0.9\ s
+```
 
-Tuy nhiên, policy còn phải xem xét confidence và ảnh hưởng đến các mẫu tiếp theo trước khi quyết định EXIT hay SKIP.
+Như vậy, chỉ từ các số liệu ban đầu chưa thể kết luận PERSIST rồi tiếp tục sẽ trễ deadline. Cần xét thêm thời gian lưu trạng thái, standby power, biên an toàn và thời gian thực hiện EXIT.
 
-Ví dụ này minh họa sự cần thiết của việc xét đồng thời năng lượng, chi phí persistence, thời gian sạc và deadline.
+Để minh họa một trường hợp khả thi cụ thể, bổ sung các giả định: PERSIST mất 0.02 s, standby power bằng 0, biên an toàn là 5 uJ, block tiếp theo tiêu thụ đều 160 uJ trong 0.1 s, EXIT tại block tiếp theo cần 10 uJ và 0.01 s. Bỏ qua năng lượng thu trong PERSIST và EXIT để tính bảo thủ; giả sử thiết bị vẫn ON trong suốt quá trình.
+
+Chọn mức năng lượng chờ sạc 167 uJ. Mức này đáp ứng điều kiện bảo thủ cho CONT (160 + 5 = 165 uJ), đồng thời đủ cho EXIT sau block nhờ 8 uJ thu thêm trong lúc tính toán:
+
+```math
+T_{charge}=\frac{167-108}{80}=0.7375\ s
+```
+
+```math
+E_3=167+8-160=15\ \mu J
+```
+
+```math
+E_4=15-10=5\ \mu J
+```
+
+Năng lượng tại thời điểm EXIT là 15 uJ, đủ chi phí EXIT và biên an toàn 5 uJ. Với các giả định trên, thiết bị không chạm ngưỡng mất điện. Tổng thời gian kể từ lúc mẫu đến là:
+
+```math
+T_i=0.1+0.02+0.7375+0.1+0.01=0.9675\ s<1.0\ s
+```
+
+Vì vậy, PERSIST rồi chờ sạc trong trạng thái ON, CONT và EXIT có thể hoàn thành đúng hạn trong trường hợp minh họa này. Nếu standby power hoặc các chi phí bổ sung lớn hơn, kết luận phải được tính lại. Các giá trị bổ sung chỉ là giả định minh họa, không phải tham số phần cứng đã hiệu chỉnh.
+
+EXIT ngay sau block đầu tiên cũng khả thi về năng lượng và thời gian với chi phí 10 uJ và 0.01 s. Tuy nhiên, policy còn phải xem xét confidence và ảnh hưởng đến các mẫu tiếp theo trước khi quyết định CONT, EXIT, PERSIST hoặc SKIP. Không khẳng định PERSIST là lựa chọn tối ưu chỉ từ ví dụ này.
+
+Ví dụ minh họa sự cần thiết của việc xét đồng thời trạng thái nguồn, chi phí persistence, thời gian sạc, biên an toàn và deadline.
 
 ## 12. References and validation plan
 
