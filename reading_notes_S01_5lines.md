@@ -150,6 +150,11 @@ Phiên bản PDF được đối chiếu với ACM Reference Format, thông tin 
 
 Phần còn thiếu: 5 ý ghi chú có dẫn Section/Figure sau khi đọc sâu bài gốc; chưa xác nhận các điều kiện thí nghiệm và khả năng duy trì zero downtime. Giữ ABSTRACT_ONLY và báo cáo phần chưa hoàn thành.
 
+**Expected completion date:** 06/12/2026.
+
+Dự kiến hoàn thành đọc toàn văn L15 và bổ sung
+5 nhận xét có dẫn Section/Figure trong PR tiếp theo.
+
 ---
 
 ## L24 — Early-Exit Survey (ACM CSUR)
