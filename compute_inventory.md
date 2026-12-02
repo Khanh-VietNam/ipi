@@ -58,7 +58,7 @@ The NVIDIA GPU is detected successfully.
 GPU acceleration through PyTorch remains untested.
 CUDA-enabled PyTorch setup and GPU execution
 verification will be performed when research experiments begin,
-as instructed by the advisor on 2026-12-02.
+as instructed by the advisor on 2026-12-01.
 
 ## 4. GitHub Actions CI Environment
 
@@ -199,7 +199,7 @@ Successful execution has not yet been confirmed.
 
 **Status: CLOSED — NOT REQUIRED**
 
-According to the advisor's feedback on 2026-12-02,
+According to the advisor's feedback on 2026-12-01,
 university GPU resources are not required for this research.
 Development and planned GPU experiments will use the personal laptop.
 Automated testing will continue through GitHub Actions.
@@ -255,7 +255,7 @@ before actual execution and measurement.
 
 ### University Computing Environment
 
-- [x] Close the university GPU verification task following the advisor's instruction on 2026-12-02: university GPU resources will not be used.
+- [x] Close the university GPU verification task following the advisor's instruction on 2026-12-01: university GPU resources will not be used.
 
 Local CUDA-enabled PyTorch setup and experimental measurements
 remain pending until research experiments begin.
@@ -278,7 +278,7 @@ Local GPU-enabled PyTorch execution remains pending
 until research experiments begin. Model size, batch size
 and peak GPU memory usage will be recorded from actual runs.
 
-Following the advisor's instruction on 2026-12-02,
+Following the advisor's instruction on 2026-12-01,
 university GPU resources will not be used and university
 computing resource verification is no longer required.
 
