@@ -6,7 +6,7 @@
 
 **Reference:** [Research Roadmap](BaoKhanh_Planning_12_Month_Research_Roadmap.md), Sections 3.1, 7.2, 7.3, 8.2, 8.3 and 13.1.
 
-**Status:** Proposed formulation — pending student verification and advisor review.
+**Status:** Proposed formulation — student-reviewed; pending advisor review and simulation validation.
 
 ## 1. Research problem
 
@@ -485,3 +485,12 @@ Ví dụ minh họa sự cần thiết của việc xét đồng thời trạng 
 Theo Roadmap Section 7.2, simulator cần được kiểm tra bằng unit tests bảo toàn năng lượng, nghiệm giải tích với công suất không đổi, xu hướng của ít nhất hai baseline và phân tích độ nhạy tham số.
 
 Chưa có kết quả thực nghiệm trong tài liệu này. Novelty và các giả thuyết PSB, ETCT, MDP vẫn cần được kiểm chứng.
+
+---
+
+## 13. AI Disclosure and Verification Status
+
+- **AI disclosure:** Trong quá trình xây dựng Problem Formulation, sinh viên có tham khảo AI để hỗ trợ dịch thuật, giải thích kiến thức và hướng dẫn xây dựng mô hình bài toán.
+- **Student verification:** Nội dung, các giả định, công thức toán học và ví dụ số đã được sinh viên đọc lại và kiểm chứng ở mức lý thuyết.
+- **Simulation status:** Chưa triển khai Simulator và chưa thực hiện kiểm chứng bằng thực nghiệm.
+- **Status:** Chờ cố vấn đánh giá và nghiệm thu.
