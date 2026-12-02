@@ -2,7 +2,7 @@
 
 _Last local hardware and software check: 2026-11-29_
 
-_Last inventory update: 2026-11-30_
+_Last inventory update: 2026-12-02_
 
 ## 1. Local Hardware
 
@@ -57,7 +57,8 @@ The NVIDIA GPU is detected successfully.
 
 GPU acceleration through PyTorch remains untested.
 CUDA-enabled PyTorch setup and GPU execution
-verification are deferred to a subsequent sprint.
+verification will be performed when research experiments begin,
+as instructed by the advisor on 2026-12-02.
 
 ## 4. GitHub Actions CI Environment
 
@@ -196,70 +197,68 @@ Successful execution has not yet been confirmed.
 
 ## 6. University Computing Resources
 
-**Status: PENDING**
+**Status: CLOSED — NOT REQUIRED**
 
-As of 2026-11-30, development is being conducted
-using a personal laptop, with automated testing
-performed through GitHub Actions.
+According to the advisor's feedback on 2026-12-02,
+university GPU resources are not required for this research.
+Development and planned GPU experiments will use the personal laptop.
+Automated testing will continue through GitHub Actions.
 
-University computing resources have not yet been
-accessed or verified.
+**Không dùng GPU trường, dùng GPU cá nhân.**
 
 | Item | Specification / Status |
 |---|---|
-| University CPU model | PENDING |
-| CPU core count | PENDING |
-| System RAM | PENDING |
-| GPU model | PENDING |
-| Number of GPUs | PENDING |
-| VRAM per GPU | PENDING |
-| Total available GPU memory | PENDING |
-| Operating system | PENDING |
-| GPU driver and CUDA version | PENDING |
-| Access method | PENDING |
-| GPU access permission | PENDING |
-| Shared GPU usage policy | PENDING |
-| GPU availability and scheduling | PENDING |
+| University GPU | NOT USED |
+| University computing inventory | NOT REQUIRED |
+| University GPU access and permissions | NOT REQUIRED |
+| Personal GPU | NVIDIA GeForce RTX 4050 Laptop GPU |
+| Personal GPU memory | 6141 MiB (approximately 6 GiB) |
+| CUDA-enabled PyTorch execution | PENDING — when experiments begin |
 
-### 6.1 Verification Plan
+University hardware has not been accessed or verified.
+No university hardware specifications are assumed.
+The university computing resource verification task is closed
+following the advisor's instruction.
 
-After university computing access is available:
+### 6.1 Personal GPU Constraints and Experiment Plan
 
-1. Confirm the GPU access procedure with the advisor
-   or laboratory administrator.
-2. Confirm account permissions and shared GPU policies.
-3. Record GPU model, GPU count, VRAM and driver details
-   using `nvidia-smi`.
-4. Record CPU, RAM and operating system information.
-5. Verify Python, PyTorch and CUDA compatibility.
-6. Record available computing resources before
-   planning large-scale research experiments.
+The available GPU memory of approximately 6 GiB is a real
+resource constraint for local experiments. Model size and batch
+size must be selected according to the available GPU memory.
 
-No unverified university hardware specifications
-are assumed in this inventory.
+When research experiments begin, record the following:
+
+| Item | Current status |
+|---|---|
+| PyTorch version | PENDING |
+| PyTorch CUDA runtime version | PENDING |
+| GPU availability and successful execution | PENDING |
+| Model size (parameter count and model storage size) | PENDING — to be measured |
+| Successfully tested batch size | PENDING — to be measured |
+| Peak GPU memory usage | PENDING — to be measured |
+
+No model size, batch size or GPU experiment result is claimed
+before actual execution and measurement.
 
 ## 7. Remaining Tasks
 
-### Local Computing Environment
+### Local Computing Environment (When Experiments Begin)
 
 - [ ] Set up an isolated Python environment for research.
 - [ ] Install compatible PyTorch and TorchAudio versions.
 - [ ] Install and verify CUDA-enabled PyTorch.
 - [ ] Verify PyTorch GPU availability and execution.
-- [ ] Record exact package versions for reproducibility.
+- [ ] Record exact package versions and CUDA runtime version for reproducibility.
 - [ ] Confirm CUDA Toolkit availability if required.
+- [ ] Record the model size and batch size successfully tested on the personal GPU.
+- [ ] Record peak GPU memory usage and respect the approximately 6 GiB VRAM limit.
 
 ### University Computing Environment
 
-- [ ] Confirm university GPU access procedure.
-- [ ] Obtain or confirm computing access permission.
-- [ ] Verify university CPU, RAM and GPU specifications.
-- [ ] Record GPU count and VRAM per GPU.
-- [ ] Confirm shared GPU usage and scheduling policies.
-- [ ] Update the inventory with verified information.
+- [x] Close the university GPU verification task following the advisor's instruction on 2026-12-02: university GPU resources will not be used.
 
-Local CUDA-enabled PyTorch setup remains pending
-and is deferred to a subsequent sprint.
+Local CUDA-enabled PyTorch setup and experimental measurements
+remain pending until research experiments begin.
 
 ## 8. Summary
 
@@ -268,16 +267,20 @@ system, NVIDIA driver and driver-supported CUDA
 version have been recorded.
 
 The local machine has an NVIDIA RTX 4050 Laptop GPU
-with approximately 6 GiB of GPU memory.
+with approximately 6 GiB of GPU memory. This is the
+GPU selected for planned local research experiments.
 
 The CPU-based GitHub Actions tests and real Speech
 Commands v0.02 verification completed successfully
 on commit `178b463` in PR #30.
 
-Local GPU-enabled PyTorch execution remains pending.
+Local GPU-enabled PyTorch execution remains pending
+until research experiments begin. Model size, batch size
+and peak GPU memory usage will be recorded from actual runs.
 
-University computing resources and access policies
-remain pending verification.
+Following the advisor's instruction on 2026-12-02,
+university GPU resources will not be used and university
+computing resource verification is no longer required.
 
 | Environment | Status |
 |---|---|
@@ -285,10 +288,12 @@ remain pending verification.
 | NVIDIA GPU detection | VERIFIED |
 | CPU-based GitHub Actions CI | VERIFIED |
 | Real GSC dataset verification | PASS |
-| Local Python environment setup | PENDING |
-| Local PyTorch CUDA execution | PENDING |
-| University computing inventory | PENDING |
-| University GPU access | PENDING |
+| Local Python environment setup | PENDING — when experiments begin |
+| Local PyTorch CUDA execution | PENDING — when experiments begin |
+| Model size and batch size | PENDING — actual experimental measurements |
+| Peak GPU memory usage | PENDING — actual experimental measurements |
+| University computing inventory | CLOSED — NOT REQUIRED |
+| University GPU access | NOT REQUIRED |
 
-The inventory will be updated when additional
-computing resources become accessible and verified.
+The inventory will be updated with verified software versions
+and actual experimental measurements when GPU experiments begin.
