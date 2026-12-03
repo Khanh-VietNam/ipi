@@ -21,7 +21,7 @@
 | L7 | ABSTRACT_ONLY | Chưa xác nhận đọc toàn văn |
 | L13 | FULL_PAPER | 5 ý, chờ review |
 | L14 | FULL_PAPER | 5 ý có AI hỗ trợ; chờ review |
-| L15 | ABSTRACT_ONLY | Nhận xét Abstract; 5 ý đọc sâu còn thiếu |
+| L15 | FULL_PAPER | 5 ý do sinh viên cung cấp; chờ review |
 | L24 | ABSTRACT_ONLY | Có nhận xét Abstract |
 | L25–L32 | ABSTRACT_ONLY | Đã đọc Abstract theo xác nhận của sinh viên; chưa đọc sâu |
 
@@ -134,26 +134,21 @@ Phiên bản PDF được đối chiếu với ACM Reference Format, thông tin 
 
 **Paper:** [HarvNet: Resource-Optimized Operation of Multi-Exit Deep Neural Networks on Energy Harvesting Devices](https://doi.org/10.1145/3581791.3596845)
 
-**Reading status:** `ABSTRACT_ONLY`
+**Reading status:** `FULL_PAPER`
 
 **AI assistance:** YES
 
-**Deep notes status:** `PENDING_STUDENT_AUTHORED_5_LINES`
+**Deep notes status:** `STUDENT_5_NOTES_SUBMITTED_PENDING_ADVISOR_REVIEW`
 
-**Ghi nhận:** Sinh viên xác nhận chỉ đọc Abstract và cung cấp nhận xét ở mức Abstract. Có AI hỗ trợ phân tích và chỉnh chính tả. Chưa đọc toàn văn; chưa hoàn thành 5 ý ghi chú có dẫn Section/Figure. Không tuyên bố đã kiểm chứng độc lập kết quả thực nghiệm.
+**Ghi nhận:** Trạng thái FULL_PAPER do sinh viên cung cấp, chưa được kiểm chứng độc lập. Sinh viên cung cấp 5 nhận xét có dẫn Section/Figure sau khi học với AI hỗ trợ dịch, tóm tắt và giải thích bài báo. Giữ nguyên văn nhận xét của sinh viên; một số thuật ngữ kỹ thuật còn cần đối chiếu. Chờ thầy đánh giá; không tuyên bố đã tự tái lập thí nghiệm.
 
 ### Personal reflection
 
 **Abstract** — HarvNet tối ưu cả cách lựa chọn điểm thoát khi suy luận và kiến trúc của mạng neural ngay từ trước khi triển khai. Việc kết hợp HarvNAS và HarvSched có khả năng giúp thiết bị sử dụng bộ nhớ và năng lượng hiệu quả hơn. Tuy nhiên, Abstract chưa giải thích chi tiết điều kiện để hệ thống đạt được zero downtime và chưa cung cấp đủ thông tin để đánh giá khả năng duy trì kết quả này khi nguồn năng lượng thay đổi bất thường.
 
-### Pending work
+### Reading notes
 
-Phần còn thiếu: 5 ý ghi chú có dẫn Section/Figure sau khi đọc sâu bài gốc; chưa xác nhận các điều kiện thí nghiệm và khả năng duy trì zero downtime. Giữ ABSTRACT_ONLY và báo cáo phần chưa hoàn thành.
-
-**Expected completion date:** 06/12/2026.
-
-Dự kiến hoàn thành đọc toàn văn L15 và bổ sung
-5 nhận xét có dẫn Section/Figure trong PR tiếp theo.
+**Section 2.1**  HarvNet chọn ENO vì cho phép tích trữ năng lượng dư thừa để tránh downtime, PNO thường mất điện và phải checkpoint. **Sections 4.1–4.2, Figures 2–6**  các lớp đầu của DNN tạo ra feature map lớn nếu đưa vào fullu-connected layer thì sẽ chiếm nhiều bộ nhớ và HarvNAS đã sử dụng convolution 1×1 để giảm chiều rộng và cao để nhánh exit có thể sử dụng ít bộ nhớ hơn. **Section 5.2, Algorithm 2**  HarvSched được huấn luyện trước bằng trình mô phỏng sử dụng dữ liệu thu hoạch năng lượng ,sẽ xét 4 ngưỡng: năng lượng còn trong tụ , tình trạng thu hoạch, thời điểm trong ngày, ngày thường hay cuối tuần sau đó sẽ chọn ra 1 ngưỡng confidence cho các exit và liên tục cập nhật để thích nghi với môi trường thực tế. **Section 7.5, Figure 10**  HarvSched vẫn tiết kiệm năng lượng khi còn nhiều điện để tránh bỏ lỡ các sự kiện khi hết điện như Zygarde ở L13. **Figure 14, Section 8** mặc dù HarvNet có khả năng tiết kiệm năng lượng  tránh mất điện nhưng HarvNet không thể đảm bảo zero-downtime mọi lúc vì phương pháp này còn nhiều hạn chế như là lượng năng lượng thu hoạch không đủ trong thời gian dài và HarvNet cần dữ liệu thu hoạch để huấn luyện trước nếu không thì hệ thống phải tự học thử và sai và nó làm giảm hiệu năng ban đầu
 
 ---
 
@@ -223,13 +218,13 @@ Các công trình được bổ sung để mở rộng phạm vi khảo sát v�
 | L5 | FULL_PAPER | 7 notes | Pending |
 | L13 | FULL_PAPER | 5 notes | Pending |
 | L14 | FULL_PAPER | 5 notes | Pending |
-| L15 | ABSTRACT_ONLY | Incomplete | Pending |
+| L15 | FULL_PAPER | 5 notes | Pending |
 
 ## Pending items before advisor acceptance
 
 - [ ] Đối chiếu ghi chú với PDF gốc; L14 đã xác nhận đọc toàn văn, chờ thầy đánh giá.
 - [ ] Tự kiểm chứng và hoàn thiện các nhận xét có sử dụng gợi ý từ AI.
-- [ ] Bổ sung 5 ý có Section/Figure cho L15 sau khi đọc sâu.
+- [x] Bổ sung 5 ý có Section/Figure cho L15 (chờ thầy review).
 - [ ] Tiếp tục đọc L1, L7 và L24 theo phạm vi yêu cầu.
 - [ ] Đồng bộ CSV và Markdown trên PR #27; báo cáo phần còn thiếu trong Issue #1.
 - [ ] Chờ thầy đánh giá trước khi đánh dấu hoàn thành.
