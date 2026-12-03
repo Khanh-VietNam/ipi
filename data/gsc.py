@@ -166,14 +166,16 @@ class GSCDataset(Dataset):
         mfcc = mfcc.squeeze(0).transpose(0, 1)
         mfcc = mfcc.contiguous()
 
-        assert mfcc.shape == self.MFCC_SHAPE, (
-            f"Expected {self.MFCC_SHAPE}, "
-            f"got {tuple(mfcc.shape)}"
-        )
+        if mfcc.shape != self.MFCC_SHAPE:
+            raise ValueError(
+                f"Expected {self.MFCC_SHAPE}, "
+                f"got {tuple(mfcc.shape)}"
+            )
 
-        assert torch.isfinite(mfcc).all().item(), (
-            "MFCC contains NaN or Inf"
-        )
+        if not torch.isfinite(mfcc).all().item():
+            raise ValueError(
+                "MFCC contains NaN or Inf"
+            )
 
         return mfcc
 

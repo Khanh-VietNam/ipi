@@ -93,4 +93,4 @@ The loader supports `train`, `validation`, and `test` splits using the official 
 - Hop length: 320
 - Mel filters: 23
 - MFCC coefficients: 10
-- Center padding
+- Center padding: Disabled (`center=False`)
