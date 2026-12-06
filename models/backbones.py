@@ -44,7 +44,20 @@ class DepthwiseSeparableBlock(nn.Module):
 
 
 class DSCNN(nn.Module):
-    """Configurable small DS-CNN with a final classifier."""
+    """Configurable DS-CNN-style backbone with a final classifier.
+
+    Inspired by Zhang et al., Hello Edge: Keyword Spotting on
+    Microcontrollers (2017), Appendix A, Table 7.
+    Reference: https://arxiv.org/abs/1711.07128
+
+    This is not an exact reproduction of Hello Edge DS-CNN.
+    The stem uses a 3x3 kernel instead of the original 10x4.
+    The default configuration has 64 channels, four depthwise
+    separable blocks, and 21,196 trainable parameters when
+    num_classes=12.
+
+    Sprint 2 uses final-exit classification only.
+    """
 
     def __init__(
         self,
