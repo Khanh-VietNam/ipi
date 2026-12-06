@@ -10,7 +10,7 @@ def test_trace_shape_and_timestamps():
     gen = MarkovTraceGen(
         states=3,
         P_mean=0.001,
-        burstiness=0.8,
+        mean_dwell_s=0.8,
         seed=42,
     )
 
@@ -70,7 +70,7 @@ def test_mean_harvested_power(states):
         states, P_mean, 0.6, seed=42
     )
 
-    trace = gen.sample(100.0, 0.001)
+    trace = gen.sample(10000.0, 0.1)
 
     actual_mean = np.mean(trace[:, 1])
 
@@ -83,11 +83,11 @@ def test_transition_matrix():
     gen = MarkovTraceGen(
         states=3,
         P_mean=0.001,
-        burstiness=0.7,
+        mean_dwell_s=0.7,
         seed=42,
     )
 
-    matrix = gen.transition_matrix
+    matrix = gen.transition_matrix(0.1)
 
     assert matrix.shape == (3, 3)
     assert np.all(matrix >= 0)
@@ -109,7 +109,7 @@ def test_empirical_markov_transitions():
         states, 0.001, 0.7, seed=42
     )
 
-    powers = gen.sample(100.0, 0.001)[:, 1]
+    powers = gen.sample(10000.0, 0.1)[:, 1]
 
     indices = np.searchsorted(
         gen.power_levels, powers
@@ -131,40 +131,66 @@ def test_empirical_markov_transitions():
 
     np.testing.assert_allclose(
         empirical,
-        gen.transition_matrix,
+        gen.transition_matrix(0.1),
         atol=0.02,
         rtol=0,
     )
 
 
-def test_burstiness():
-    low = MarkovTraceGen(
-        3, 0.001, 0.1, seed=42
+@pytest.mark.parametrize("states", [2, 3, 4])
+@pytest.mark.parametrize("dt", [0.01, 0.05, 0.2])
+def test_mean_dwell_seconds(states, dt):
+    tau = 5.0
+    T = 10000.0
+
+    gen = MarkovTraceGen(
+        states, 0.001, tau, seed=42
     )
 
-    high = MarkovTraceGen(
-        3, 0.001, 0.9, seed=42
+    power = gen.sample(T, dt)[:, 1]
+    changes = np.count_nonzero(np.diff(power))
+
+    observed = (len(power) - 1) * dt / changes
+
+    expected = dt / (
+        1.0 - gen.transition_matrix(dt)[0, 0]
     )
 
-    low_power = low.sample(100.0, 0.01)[:, 1]
-    high_power = high.sample(100.0, 0.01)[:, 1]
-
-    low_stay = np.mean(
-        low_power[1:] == low_power[:-1]
+    assert observed == pytest.approx(
+        expected, rel=0.12
     )
 
-    high_stay = np.mean(
-        high_power[1:] == high_power[:-1]
+    assert expected == pytest.approx(
+        tau, rel=0.1
     )
 
-    assert high_stay > low_stay
 
-    assert low_stay == pytest.approx(
-        0.1 + 0.9 / 3, abs=0.03
+def test_transition_matrix_time_consistency():
+    gen = MarkovTraceGen(
+        3, 0.001, 5.0, seed=42
     )
 
-    assert high_stay == pytest.approx(
-        0.9 + 0.1 / 3, abs=0.03
+    small = gen.transition_matrix(0.1)
+    large = gen.transition_matrix(1.0)
+
+    np.testing.assert_allclose(
+        np.linalg.matrix_power(small, 10),
+        large
+    )
+
+
+def test_longer_dwell_increases_persistence():
+    short = MarkovTraceGen(
+        3, 0.001, 3.0, seed=42
+    )
+
+    long = MarkovTraceGen(
+        3, 0.001, 30.0, seed=42
+    )
+
+    assert (
+        long.transition_matrix(0.1)[0, 0]
+        > short.transition_matrix(0.1)[0, 0]
     )
 
 
@@ -190,7 +216,7 @@ def test_single_sample():
 
 
 @pytest.mark.parametrize(
-    "states, P_mean, burstiness",
+    "states, P_mean, mean_dwell_s",
     [
         (1, 0.001, 0.5),
         (5, 0.001, 0.5),
@@ -199,16 +225,17 @@ def test_single_sample():
         (3, -0.001, 0.5),
         (3, float("nan"), 0.5),
         (3, 0.001, -0.1),
-        (3, 0.001, 1.0),
+        (3, 0.001, 0.0),
+        (3, 0.001, float("nan")),
         (3, 0.001, float("inf")),
     ],
 )
 def test_invalid_parameters(
-    states, P_mean, burstiness
+    states, P_mean, mean_dwell_s
 ):
     with pytest.raises(ValueError):
         MarkovTraceGen(
-            states, P_mean, burstiness, seed=42
+            states, P_mean, mean_dwell_s, seed=42
         )
 
 

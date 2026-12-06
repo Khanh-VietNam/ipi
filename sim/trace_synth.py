@@ -10,10 +10,14 @@ import numpy as np
 
 
 class MarkovTraceGen:
-    """Generate reproducible synthetic harvested-power traces."""
+    """Generate synthetic harvested-power traces using a symmetric CTMC.
+
+    mean_dwell_s is the expected continuous-time residence in a state.
+    P_mean is the stationary mean, not a fixed mean for every short trace.
+    """
 
     def __init__(
-        self, states, P_mean, burstiness, *, seed=None
+        self, states, P_mean, mean_dwell_s, *, seed=None
     ):
         if (
             isinstance(states, bool)
@@ -26,14 +30,14 @@ class MarkovTraceGen:
             raise ValueError("P_mean must be finite and non-negative")
 
         if (
-            not math.isfinite(burstiness)
-            or not 0 <= burstiness < 1
+            not math.isfinite(mean_dwell_s)
+            or mean_dwell_s <= 0
         ):
-            raise ValueError("burstiness must be in [0, 1)")
+            raise ValueError("mean_dwell_s must be positive and finite")
 
         self.states = states
         self.P_mean = P_mean
-        self.burstiness = burstiness
+        self.mean_dwell_s = mean_dwell_s
         self.seed = seed
 
         self.rng = np.random.default_rng(seed)
@@ -43,11 +47,23 @@ class MarkovTraceGen:
             0.0, 2.0 * P_mean, states
         )
 
-        # Symmetric Markov transition matrix.
-        self.transition_matrix = (
-            burstiness * np.eye(states)
-            + (1.0 - burstiness)
-            * np.full((states, states), 1.0 / states)
+    def _refresh_probability(self, dt):
+        # A refresh can select the same state; correct its rate accordingly.
+        return -math.expm1(
+            -(dt / self.mean_dwell_s)
+            * self.states / (self.states - 1)
+        )
+
+    def transition_matrix(self, dt):
+        """Return the exact sampled CTMC transition matrix at interval dt."""
+        if not math.isfinite(dt) or dt <= 0:
+            raise ValueError("dt must be positive and finite")
+
+        q = self._refresh_probability(dt)
+
+        return (
+            (1.0 - q) * np.eye(self.states)
+            + q / self.states
         )
 
     def sample(self, T, dt):
@@ -83,13 +99,14 @@ class MarkovTraceGen:
         indices = np.empty(n, dtype=int)
         indices[0] = self.rng.integers(self.states)
 
+        q = self._refresh_probability(dt)
         refresh = self.rng.random(n - 1)
         candidates = self.rng.integers(
             self.states, size=n - 1
         )
 
         for i in range(1, n):
-            if refresh[i - 1] < self.burstiness:
+            if refresh[i - 1] >= q:
                 indices[i] = indices[i - 1]
             else:
                 indices[i] = candidates[i - 1]
