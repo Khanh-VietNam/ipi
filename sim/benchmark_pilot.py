@@ -32,6 +32,7 @@ def parse_args():
     parser.add_argument("--capacitance", type=float, default=100e-6)
     parser.add_argument("--v-on", type=float, default=3.0)
     parser.add_argument("--v-off", type=float, default=2.0)
+    parser.add_argument("--v-max", type=float, default=3.3)
     parser.add_argument("--eta", type=float, default=0.8)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", required=True)
@@ -74,7 +75,7 @@ def run_simulation(args, seeds):
             args.capacitance,
             args.v_on,
             args.v_off,
-            args.eta,
+            args.eta, V_max=args.v_max,
         )
 
         power_failures = 0
