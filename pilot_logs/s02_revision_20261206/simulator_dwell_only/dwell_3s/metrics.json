@@ -1,0 +1,12 @@
+{
+  "num_traces": 100,
+  "duration_per_trace_s": 60.0,
+  "total_simulated_seconds": 6000.0,
+  "total_steps": 6000000,
+  "trace_generation_time_s": 1.383577000000514,
+  "simulation_time_s": 6.283739199992851,
+  "end_to_end_time_s": 7.724540700000944,
+  "throughput_trace_seconds_per_second": 954.8454843585529,
+  "end_to_end_throughput": 776.7452115307344,
+  "simulation_steps_per_second": 954845.484358553
+}

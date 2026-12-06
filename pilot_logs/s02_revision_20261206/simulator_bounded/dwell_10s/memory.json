@@ -1,0 +1,6 @@
+{
+  "method": "tracemalloc",
+  "current_traced_memory_mib": 0.00765228271484375,
+  "peak_traced_memory_mib": 3.9498558044433594,
+  "measured_in_separate_replay": true
+}
