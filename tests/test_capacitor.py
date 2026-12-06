@@ -147,3 +147,87 @@ def test_invalid_step_inputs(P_h, P_load, dt):
 
     with pytest.raises(ValueError):
         cap.step(P_h, P_load, dt)
+
+
+def test_voltage_saturation():
+    cap = CapacitorModel(
+        0.001, 3.0, 2.0, 0.8, V_max=4.0
+    )
+
+    for _ in range(100):
+        V, is_on = cap.step(0.01, 0.0, 1.0)
+
+        assert V == pytest.approx(4.0)
+        assert cap.energy_J == pytest.approx(0.006)
+        assert cap.last_spilled_J > 0
+        assert is_on is True
+
+
+def test_default_v_max():
+    cap = CapacitorModel(0.001, 3.0, 2.0, 0.8)
+
+    V, is_on = cap.step(0.01, 0.0, 1.0)
+
+    assert cap.V_max == pytest.approx(3.0)
+    assert V == pytest.approx(3.0)
+    assert cap.energy_J == pytest.approx(0.0025)
+    assert is_on is True
+
+
+@pytest.mark.parametrize(
+    "V_max",
+    [2.9, -1.0, float("inf"), float("nan")],
+)
+def test_invalid_v_max(V_max):
+    with pytest.raises(ValueError):
+        CapacitorModel(
+            0.001, 3.0, 2.0, 0.8, V_max=V_max
+        )
+
+
+def test_cumulative_energy_conservation_independent():
+    cap = CapacitorModel(
+        0.001, 3.0, 2.0, 0.5, V_max=4.0
+    )
+
+    # Independently calculated reference values.
+    # P_h, P_load, dt, stored J, consumed J, spilled J, ON
+    cases = [
+        (0.004, 0.010, 1.0, 0.0020, 0.0000, 0.000, False),
+        (0.008, 0.010, 0.5, 0.0040, 0.0000, 0.000, True),
+        (0.010, 0.001, 1.0, 0.0060, 0.0010, 0.002, True),
+        (0.002, 0.004, 0.5, 0.0045, 0.0020, 0.000, True),
+        (0.002, 0.010, 1.0, 0.0000, 0.0055, 0.000, False),
+        (0.004, 0.010, 0.5, 0.0010, 0.0000, 0.000, False),
+    ]
+
+    total_harvested = 0.0
+    total_consumed = 0.0
+    total_spilled = 0.0
+
+    for P_h, P_load, dt, stored, consumed, spilled, on in cases:
+        V, is_on = cap.step(P_h, P_load, dt)
+
+        assert cap.energy_J == pytest.approx(stored, abs=1e-12)
+        assert cap.last_consumed_J == pytest.approx(consumed, abs=1e-12)
+        assert cap.last_spilled_J == pytest.approx(spilled, abs=1e-12)
+        assert is_on is on
+
+        assert 2.0 <= V <= 4.0
+
+        stored_from_voltage = 0.0005 * (V**2 - 4.0)
+        assert stored_from_voltage == pytest.approx(stored, abs=1e-12)
+
+        total_harvested += 0.5 * P_h * dt
+        total_consumed += cap.last_consumed_J
+        total_spilled += cap.last_spilled_J
+
+        assert total_harvested == pytest.approx(
+            stored_from_voltage + total_consumed + total_spilled,
+            abs=1e-12,
+        )
+
+    assert total_harvested == pytest.approx(0.0115)
+    assert total_consumed == pytest.approx(0.0085)
+    assert total_spilled == pytest.approx(0.0020)
+    assert cap.energy_J == pytest.approx(0.0010)
