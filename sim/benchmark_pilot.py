@@ -28,7 +28,7 @@ def parse_args():
     parser.add_argument("--states", type=int, default=3)
     parser.add_argument("--p-mean", type=float, default=100e-6)
     parser.add_argument("--p-load", type=float, default=500e-6)
-    parser.add_argument("--burstiness", type=float, default=0.9)
+    parser.add_argument("--mean-dwell-s", type=float, default=10.0)
     parser.add_argument("--capacitance", type=float, default=100e-6)
     parser.add_argument("--v-on", type=float, default=3.0)
     parser.add_argument("--v-off", type=float, default=2.0)
@@ -60,7 +60,7 @@ def run_simulation(args, seeds):
         generator = MarkovTraceGen(
             args.states,
             args.p_mean,
-            args.burstiness,
+            args.mean_dwell_s,
             seed=seed,
         )
 
@@ -116,6 +116,7 @@ def run_simulation(args, seeds):
                 trace[:, 1].mean()
             ),
             "simulation_time_s": elapsed,
+            "power_state_changes": int(np.count_nonzero(np.diff(trace[:, 1]))),
             "power_failures": power_failures,
             "power_ups": power_ups,
             "on_fraction": on_steps / len(trace),
