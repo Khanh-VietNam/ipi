@@ -31,12 +31,17 @@ def _row(t: int, irradiance: str) -> str:
 
 def _write_source(tmp_path: Path, content: str) -> Path:
     source = tmp_path / "SetupA_example.txt"
-    source.write_text(content, encoding="utf-8")
+    # Preserve fixture bytes independently of platform newline translation.
+    source.write_bytes(content.encode("utf-8"))
     return source
 
 
-def test_valid_input_creates_exactly_two_columns_and_report(tmp_path: Path) -> None:
+@pytest.mark.parametrize("newline", ["\n", "\r\n"], ids=["LF", "CRLF"])
+def test_valid_input_creates_exactly_two_columns_and_report(
+    tmp_path: Path, newline: str
+) -> None:
     raw = _row(0, "0.02") + _row(30, "1.25") + _row(60, "0")
+    raw = raw.replace("\n", newline)
     source = _write_source(tmp_path, raw)
     output = tmp_path / "traces_setupA.csv"
     report = tmp_path / "report.json"
