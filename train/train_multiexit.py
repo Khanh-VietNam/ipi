@@ -26,16 +26,17 @@ KEYWORDS = (
     "on", "off", "stop", "go",
 )
 LABELS = KEYWORDS + ("_unknown_", "_silence_")
-# Reserve this recording for future validation, as in TFDS.
+# Held-out background recordings for validation and test.
 VALIDATION_NOISE = "running_tap.wav"
+TEST_NOISE = "exercise_bike.wav"
 
 
-class GSC12Train(Dataset):
-    """Training-only adapter: ten keywords, unknown, and silence."""
+class GSC12Dataset(Dataset):
+    """Split-aware adapter: ten keywords, unknown, and silence."""
 
     def __init__(self, base):
-        if base.split != "train":
-            raise ValueError("GSC12Train requires the official train split")
+        if base.split not in ("train", "validation", "test"):
+            raise ValueError("Invalid GSC split")
 
         self.base = base
         self.labels = LABELS
@@ -57,7 +58,13 @@ class GSC12Train(Dataset):
         sample_rate = base.SAMPLE_RATE
         window = base.target_length
         for path in sorted((base.root / "_background_noise_").glob("*.wav")):
-            if path.name == VALIDATION_NOISE:
+            if base.split == "train":
+                if path.name in (VALIDATION_NOISE, TEST_NOISE):
+                    continue
+            elif base.split == "validation":
+                if path.name != VALIDATION_NOISE:
+                    continue
+            elif path.name != TEST_NOISE:
                 continue
 
             audio, sr = torchaudio.load(str(path))
@@ -77,7 +84,7 @@ class GSC12Train(Dataset):
                 })
 
         if set(r["label"] for r in self.records) != set(range(len(LABELS))):
-            raise ValueError("Training data must contain all 12 GSC classes")
+            raise ValueError("Each split must contain all 12 GSC classes")
 
     def __len__(self):
         return len(self.records)
@@ -96,7 +103,13 @@ class GSC12Train(Dataset):
 
 
 def select_subset(dataset, fraction, seed):
-    """Stratified sample, without replacement, from the 12-class pool."""
+    """Sample keywords by fraction; target 10% unknown and silence.
+
+    Sampling is deterministic and without replacement.
+    Unknown and silence quotas are each one eighth of the
+    selected keyword count, targeting a 10% share per class.
+    Quotas are capped by the available number of samples.
+    """
     if not 0 < fraction <= 1:
         raise ValueError("fraction must be in (0, 1]")
 
@@ -104,18 +117,32 @@ def select_subset(dataset, fraction, seed):
     for i, record in enumerate(dataset.records):
         groups[record["label"]].append(i)
 
-    target = int(len(dataset) * fraction)
-    quotas = [len(g) * fraction for g in groups]
-    counts = [math.floor(q) for q in quotas]
-    order = sorted(range(len(groups)), key=lambda i: quotas[i] - counts[i], reverse=True)
-    for i in order[:target - sum(counts)]:
-        counts[i] += 1
+    counts = [
+        math.floor(len(group) * fraction)
+        for group in groups[:10]
+    ]
 
     if min(counts) < 1:
-        raise ValueError("Subset too small to include all 12 classes")
+        raise ValueError("Subset too small for all keywords")
+
+    keyword_total = sum(counts)
+    extra_target = max(1, round(keyword_total / 8))
+
+    counts.extend([
+        min(len(groups[10]), extra_target),
+        min(len(groups[11]), extra_target),
+    ])
+
+    if min(counts) < 1:
+        raise ValueError("Subset must contain all 12 classes")
 
     rng = random.Random(seed)
-    indices = sorted(i for group, n in zip(groups, counts) for i in rng.sample(group, n))
+    indices = sorted(
+        i
+        for group, n in zip(groups, counts)
+        for i in rng.sample(group, n)
+    )
+
     return Subset(dataset, indices), indices
 
 
@@ -170,37 +197,99 @@ def write_json(path, data):
 
 
 def train_one_epoch(model, loader, optimizer, criterion, device):
+    """Train one epoch with synchronized timing breakdown."""
     model.train()
     loss_sum = correct = total = 0
+
+    data_loading_time = 0.0
+    device_transfer_time = 0.0
+    compute_time = 0.0
+
     synchronize(device)
+
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
+
     start = time.perf_counter()
 
-    for features, labels in loader:
-        features, labels = features.to(device), labels.to(device)
+    t = time.perf_counter()
+    iterator = iter(loader)
+    data_loading_time += time.perf_counter() - t
+
+    while True:
+        # WAV decoding, MFCC extraction and batch collation.
+        t = time.perf_counter()
+
+        try:
+            features, labels = next(iterator)
+        except StopIteration:
+            data_loading_time += time.perf_counter() - t
+            break
+
+        data_loading_time += time.perf_counter() - t
+
+        # CPU-to-device transfer.
+        t = time.perf_counter()
+
+        features = features.to(device)
+        labels = labels.to(device)
+
+        synchronize(device)
+        device_transfer_time += time.perf_counter() - t
+
+        # Forward, backward and optimizer update.
+        t = time.perf_counter()
+
         optimizer.zero_grad(set_to_none=True)
+
         logits = model(features)
         loss = criterion(logits, labels)
+
         if not torch.isfinite(loss).item():
             raise RuntimeError("Non-finite training loss")
+
         loss.backward()
         optimizer.step()
+
+        synchronize(device)
+        compute_time += time.perf_counter() - t
+
+        # Metric aggregation is outside the compute timer.
         total += labels.numel()
         loss_sum += loss.item() * labels.numel()
         correct += (logits.argmax(1) == labels).sum().item()
 
     synchronize(device)
     elapsed = time.perf_counter() - start
+
     if total == 0:
         raise RuntimeError("No training samples processed")
-    peak = torch.cuda.max_memory_allocated(device) / 1024**2 if device.type == "cuda" else None
+
+    other_time = max(
+        0.0,
+        elapsed - data_loading_time
+        - device_transfer_time - compute_time
+    )
+
+    peak = (
+        torch.cuda.max_memory_allocated(device) / 1024**2
+        if device.type == "cuda"
+        else None
+    )
+
     return {
         "train_loss": loss_sum / total,
         "train_accuracy": correct / total,
         "epoch_time_s": elapsed,
+        "data_loading_time_s": data_loading_time,
+        "device_transfer_time_s": device_transfer_time,
+        "compute_time_s": compute_time,
+        "other_time_s": other_time,
+        "data_loading_pct": 100 * data_loading_time / elapsed,
+        "compute_pct": 100 * compute_time / elapsed,
         "peak_vram_mib": peak,
         "samples_processed": total,
+        "training_samples_per_second": total / elapsed,
     }
 
 
@@ -221,6 +310,64 @@ def benchmark_inference(model, features, device, repeats=10):
     }
 
 
+@torch.no_grad()
+def evaluate(model, loader, criterion, device):
+    model.eval()
+    n = len(LABELS)
+    confusion = torch.zeros(n, n, dtype=torch.long)
+    loss_sum = 0.0
+    total = 0
+
+    synchronize(device)
+    start = time.perf_counter()
+
+    for features, labels in loader:
+        features = features.to(device)
+        labels = labels.to(device)
+
+        logits = model(features)
+        loss = criterion(logits, labels)
+
+        if not torch.isfinite(loss).item():
+            raise RuntimeError("Non-finite evaluation loss")
+
+        predicted = logits.argmax(1)
+        pairs = (labels * n + predicted).cpu()
+
+        confusion += torch.bincount(
+            pairs, minlength=n * n
+        ).reshape(n, n)
+
+        loss_sum += loss.item() * labels.numel()
+        total += labels.numel()
+
+    synchronize(device)
+
+    support = confusion.sum(dim=1)
+
+    if total == 0 or (support == 0).any():
+        raise RuntimeError("Missing evaluation classes")
+
+    recalls = confusion.diag().double() / support
+
+    return {
+        "loss": loss_sum / total,
+        "accuracy": confusion.diag().sum().item() / total,
+        "balanced_accuracy": recalls.mean().item(),
+        "per_class_recall": {
+            label: recalls[i].item()
+            for i, label in enumerate(LABELS)
+        },
+        "class_counts": {
+            label: support[i].item()
+            for i, label in enumerate(LABELS)
+        },
+        "confusion_matrix": confusion.tolist(),
+        "samples_processed": total,
+        "evaluation_time_s": time.perf_counter() - start,
+    }
+
+
 def main():
     args = parse_args()
     set_seed(args.seed)
@@ -228,12 +375,67 @@ def main():
     git_hash = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     git_dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip())
 
-    base = GSCDataset(split="train", root=args.data_root)
-    dataset = GSC12Train(base)
-    subset, indices = select_subset(dataset, args.fraction, args.seed)
-    selected = [dataset.records[i] for i in indices]
-    loader = DataLoader(subset, batch_size=args.batch_size, shuffle=True,
-                        num_workers=0, generator=torch.Generator().manual_seed(args.seed))
+    splits = {}
+
+    for name, fraction, seed in [
+        ("train", args.fraction, args.seed),
+        ("validation", 1.0, (args.seed + 1) % 2**32),
+        ("test", 1.0, (args.seed + 2) % 2**32),
+    ]:
+        split_base = GSCDataset(split=name, root=args.data_root)
+        split_dataset = GSC12Dataset(split_base)
+
+        split_subset, split_indices = select_subset(
+            split_dataset, fraction, seed
+        )
+
+        splits[name] = {
+            "base": split_base,
+            "dataset": split_dataset,
+            "subset": split_subset,
+            "indices": split_indices,
+            "seed": seed,
+            "fraction": fraction,
+            "samples": [
+                split_dataset.records[i]
+                for i in split_indices
+            ],
+        }
+
+    for a, b in [
+        ("train", "validation"),
+        ("train", "test"),
+        ("validation", "test"),
+    ]:
+        files_a = {r["file"] for r in splits[a]["samples"]}
+        files_b = {r["file"] for r in splits[b]["samples"]}
+
+        if files_a & files_b:
+            raise RuntimeError(f"Data overlap: {a} vs {b}")
+
+    base = splits["train"]["base"]
+    dataset = splits["train"]["dataset"]
+    subset = splits["train"]["subset"]
+    indices = splits["train"]["indices"]
+    selected = splits["train"]["samples"]
+
+    loader = DataLoader(
+        subset, batch_size=args.batch_size, shuffle=True,
+        num_workers=0,
+        generator=torch.Generator().manual_seed(args.seed)
+    )
+
+    val_loader = DataLoader(
+        splits["validation"]["subset"],
+        batch_size=args.batch_size,
+        shuffle=False, num_workers=0
+    )
+
+    test_loader = DataLoader(
+        splits["test"]["subset"],
+        batch_size=args.batch_size,
+        shuffle=False, num_workers=0
+    )
 
     model = DSCNN(num_classes=len(LABELS), channels=args.channels,
                   num_blocks=args.num_blocks).to(device)
@@ -255,37 +457,73 @@ def main():
         "cuda_version": torch.version.cuda,
         "device": str(device),
         "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
-        "dataset_split": "train",
-        "label_protocol": "10_keywords_plus_unknown_and_background_silence",
+        "dataset_split": "official_train_validation_test",
+        "label_protocol": "keyword_fraction_unknown_silence_quota_v2",
         "labels": list(LABELS),
         "num_classes": len(LABELS),
         "original_train_speech_size": len(base),
         "full_12_class_train_size": len(dataset),
         "subset_size": len(subset),
-        "actual_fraction": len(subset) / len(dataset),
+        "keyword_sampling_fraction": args.fraction,
+        "selected_fraction_of_full_adapter": len(subset) / len(dataset),
         "full_class_counts": class_counts(dataset.records),
         "subset_class_counts": class_counts(selected),
         "silence_window_samples": base.target_length,
         "silence_stride_samples": base.target_length // 2,
         "silence_sample_rate": base.SAMPLE_RATE,
         "reserved_validation_noise": VALIDATION_NOISE,
+        "reserved_test_noise": TEST_NOISE,
+        "split_summary": {
+            name: {
+                "seed": info["seed"],
+                "keyword_fraction": info["fraction"],
+                "size": len(info["subset"]),
+                "class_counts": class_counts(info["samples"]),
+            }
+            for name, info in splits.items()
+        },
         "num_parameters": sum(p.numel() for p in model.parameters()),
+        "num_workers": 0,
+        "mfcc_cache": False,
+        "timing_protocol": "synchronized_per_batch_wall_clock",
         "trace_split": None,  # No energy traces in the training pilot.
     }
     write_json(output / "config.json", metadata)
-    write_json(output / "train_subset.json", {
-        "seed": args.seed, "split": "train", "indices": indices, "samples": selected,
-    })
+    for name, info in splits.items():
+        write_json(output / f"{name}_subset.json", {
+            "seed": info["seed"],
+            "split": name,
+            "indices": info["indices"],
+            "samples": info["samples"],
+        })
+
     print(json.dumps(metadata, indent=2), flush=True)
 
     with (output / "metrics.jsonl").open("w", encoding="utf-8") as log:
         for epoch in range(1, args.epochs + 1):
             metrics = train_one_epoch(model, loader, optimizer, criterion, device)
+            validation = evaluate(
+                model, val_loader, criterion, device
+            )
+            metrics.update({
+                "val_loss": validation["loss"],
+                "val_accuracy": validation["accuracy"],
+                "val_balanced_accuracy": validation["balanced_accuracy"],
+                "val_per_class_recall": validation["per_class_recall"],
+                "val_evaluation_time_s": validation["evaluation_time_s"],
+            })
             metrics["epoch"] = epoch
             line = json.dumps(metrics)
             log.write(line + "\n")
             log.flush()
             print(line, flush=True)
+
+    test_metrics = evaluate(
+        model, test_loader, criterion, device
+    )
+    write_json(output / "test_metrics.json", test_metrics)
+    print("Final test metrics:", flush=True)
+    print(json.dumps(test_metrics, indent=2), flush=True)
 
     # Fixed batch from the recorded subset; exclude data loading from timing.
     size = min(args.batch_size, len(subset))
