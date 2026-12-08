@@ -3,7 +3,7 @@
 - Related issue: #2
 - Milestone: Gate M1 — Research & Novelty
 - Created: 2026-12-05
-- Updated: 2026-12-06
+- Updated: 2026-12-08
 - Status: DRAFT — RESEARCH IN PROGRESS
 
 ## 1. Research Context
@@ -37,8 +37,8 @@ the final eligible research-work count.
 | CAND01 | EENAS (2025) | Publisher metadata |
 | CAND02 | Early-Exit Forecasting (2026) | Institutional metadata |
 | CAND03 | EVE (2022) | Publisher metadata |
-| CAND04 | Circadia (2025) | Bibliographic metadata |
-| CAND05 | Sustainable Edge Intelligence (2023) | Bibliographic metadata |
+| CAND04 | Circadia (2025) | Publisher metadata |
+| CAND05 | Sustainable Edge Intelligence (2023) | Publisher metadata |
 | CAND06 | Energy-Aware Dynamic Neural Inference (2024) | Preprint metadata |
 
 The Circadia 2026 journal extension is recorded as related
@@ -48,6 +48,21 @@ CAND05 and CAND06 require comparison before determining
 whether their contributions should be counted independently.
 
 All six candidates remain NOT_READ.
+
+Publisher verification update (2026-12-08):
+
+- CAND01, CAND03, CAND04 and CAND05: official
+  publisher title, authors and DOI verified.
+- Student supplied screenshots; AI assisted verification.
+- Circadia 2026 extension verified on ScienceDirect.
+- CAND02 and CAND06 remain candidates excluded
+  from the >=30 target pending publisher verification.
+- Total inventory remains 41 entries.
+- Final eligibility remains subject to deduplication
+  and advisor review.
+
+Metadata verification does not constitute completed reading.
+
 
 ### 2.2 Reading Round 1
 
