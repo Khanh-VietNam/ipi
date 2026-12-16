@@ -1,0 +1,200 @@
+{
+  "config": {
+    "data_root": "<GSC_V2_ROOT>",
+    "output_dir": "<RUN_OUTPUT_DIR>",
+    "fraction": 0.1,
+    "epochs": 5,
+    "batch_size": 64,
+    "lr": 0.001,
+    "seed": 42,
+    "channels": 64,
+    "num_blocks": 4,
+    "device": "cuda",
+    "mfcc_cache_dir": "<MFCC_CACHE_DIR>"
+  },
+  "git_hash": "36d9403d2bccd139a8b228764c9225af200f1312",
+  "git_dirty_before_run": false,
+  "torch_version": "2.5.1+cu124",
+  "torchaudio_version": "2.5.1+cu124",
+  "cuda_version": "12.4",
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "dataset_split": "official_train_validation_test",
+  "label_protocol": "keyword_fraction_unknown_silence_quota_v2",
+  "labels": [
+    "yes",
+    "no",
+    "up",
+    "down",
+    "left",
+    "right",
+    "on",
+    "off",
+    "stop",
+    "go",
+    "_unknown_",
+    "_silence_"
+  ],
+  "num_classes": 12,
+  "original_train_speech_size": 84843,
+  "full_12_class_train_size": 85392,
+  "subset_size": 3840,
+  "keyword_sampling_fraction": 0.1,
+  "selected_fraction_of_full_adapter": 0.044969083754918496,
+  "full_class_counts": {
+    "yes": 3228,
+    "no": 3130,
+    "up": 2948,
+    "down": 3134,
+    "left": 3037,
+    "right": 3019,
+    "on": 3086,
+    "off": 2970,
+    "stop": 3111,
+    "go": 3106,
+    "_unknown_": 54074,
+    "_silence_": 549
+  },
+  "subset_class_counts": {
+    "yes": 322,
+    "no": 313,
+    "up": 294,
+    "down": 313,
+    "left": 303,
+    "right": 301,
+    "on": 308,
+    "off": 297,
+    "stop": 311,
+    "go": 310,
+    "_unknown_": 384,
+    "_silence_": 384
+  },
+  "silence_window_samples": 16000,
+  "silence_stride_samples": 8000,
+  "silence_sample_rate": 16000,
+  "reserved_validation_noise": "running_tap.wav",
+  "reserved_test_noise": "exercise_bike.wav",
+  "split_summary": {
+    "train": {
+      "seed": 42,
+      "keyword_fraction": 0.1,
+      "size": 3840,
+      "class_counts": {
+        "yes": 322,
+        "no": 313,
+        "up": 294,
+        "down": 313,
+        "left": 303,
+        "right": 301,
+        "on": 308,
+        "off": 297,
+        "stop": 311,
+        "go": 310,
+        "_unknown_": 384,
+        "_silence_": 384
+      }
+    },
+    "validation": {
+      "seed": 43,
+      "keyword_fraction": 1.0,
+      "size": 4287,
+      "class_counts": {
+        "yes": 397,
+        "no": 406,
+        "up": 350,
+        "down": 377,
+        "left": 352,
+        "right": 363,
+        "on": 363,
+        "off": 373,
+        "stop": 350,
+        "go": 372,
+        "_unknown_": 463,
+        "_silence_": 121
+      }
+    },
+    "test": {
+      "seed": 44,
+      "keyword_fraction": 1.0,
+      "size": 4704,
+      "class_counts": {
+        "yes": 419,
+        "no": 405,
+        "up": 425,
+        "down": 406,
+        "left": 412,
+        "right": 396,
+        "on": 396,
+        "off": 402,
+        "stop": 411,
+        "go": 402,
+        "_unknown_": 509,
+        "_silence_": 121
+      }
+    }
+  },
+  "num_parameters": 21196,
+  "num_workers": 0,
+  "mfcc_cache": true,
+  "mfcc_cache_details": {
+    "train": {
+      "split": "train",
+      "cache_key": "f892eea23c652d9d7011bec2a00fce1ca3355f6e353316c9684d58d5cedd8c39",
+      "cache_hit": false,
+      "samples": 3840,
+      "feature_shape": [
+        3840,
+        49,
+        10
+      ],
+      "build_time_s": 3.0893304999990505,
+      "prepare_time_s": 23.994476900006703,
+      "cache_bytes": 7557376,
+      "checksums": {
+        "features.npy": "0c8262594bcb12ed11de21b7b574dc83d0ad1eb8c4784383291bc9755166ae39",
+        "labels.npy": "8711bcc18a58eeccbc138a1a9ea0286c79986088f04d4b52368802dda521e231"
+      },
+      "storage": "numpy_npy_memory_mapped"
+    },
+    "validation": {
+      "split": "validation",
+      "cache_key": "0b6b4360532ac57b24597679809a146dc46097587c62dc5f61a09d637c3d3daf",
+      "cache_hit": false,
+      "samples": 4287,
+      "feature_shape": [
+        4287,
+        49,
+        10
+      ],
+      "build_time_s": 3.4266855000023497,
+      "prepare_time_s": 35.244764099996246,
+      "cache_bytes": 8437072,
+      "checksums": {
+        "features.npy": "090171e3d01ec099599b5dd08a130abca13558b29f3c32211ddaf04c89ffd721",
+        "labels.npy": "b49ec95786116c1ca2a308e6c44f23222c9ac1d0cebeac3809911d6269f2f1f0"
+      },
+      "storage": "numpy_npy_memory_mapped"
+    },
+    "test": {
+      "split": "test",
+      "cache_key": "b8d101665a7131b312d6bc03f21c232b2d51024c6f6fae6ee3df6d7f7c19e88e",
+      "cache_hit": false,
+      "samples": 4704,
+      "feature_shape": [
+        4704,
+        49,
+        10
+      ],
+      "build_time_s": 3.687433200000669,
+      "prepare_time_s": 32.533864300006826,
+      "cache_bytes": 9257728,
+      "checksums": {
+        "features.npy": "d8f5b4945a4868a0c11b4bb419102498f6a8b9a2363ae1aa089a6354f99f2a6b",
+        "labels.npy": "3755d4dfbb2bc836c178c42a9efcd546159ad1a8675bf1ea565ae701c0bcf89c"
+      },
+      "storage": "numpy_npy_memory_mapped"
+    }
+  },
+  "timing_protocol": "synchronized_per_batch_wall_clock",
+  "trace_split": null
+}

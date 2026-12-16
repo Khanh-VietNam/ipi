@@ -842,3 +842,131 @@ For example:
 
 The existing 60-second pilot is retained as a development
 experiment and is not a held-out policy evaluation.
+
+### 10.15 Persistent MFCC Cache Experiment
+
+#### Implementation and Protocol
+
+PR #36 adds a persistent split-aware MFCC cache.
+
+MFCC features are computed once for each selected sample
+and saved as float32 NumPy arrays. Training, validation
+and test use separate read-only memory-mapped caches.
+
+Cache identity incorporates selected records, audio
+content hashes, preprocessing source hashes, sample
+rate, target length and library versions.
+
+Cache contents are checked using SHA-256 before reuse.
+
+All 21 training unit and integration tests passed,
+including feature equality, cache reuse, corruption
+detection and cached training.
+
+The same GSC subset manifests, labels, seed 42,
+five epochs, batch size 64, learning rate 0.001,
+64 channels and four blocks were retained.
+
+All three subset manifests match the historical
+uncached baseline exactly:
+
+- Train: 3,840 samples.
+- Validation: 4,287 samples.
+- Test: 4,704 samples.
+
+The GPU remains NVIDIA RTX 4050 Laptop GPU.
+
+#### Training and Evaluation Results
+
+| Metric | No cache | Cache build | Cache reuse |
+|---|---:|---:|---:|
+| Epoch 1 (s) | 34.9866 | 1.0435 | 0.5831 |
+| Mean epochs 2-5 (s) | 5.7040 | 0.2768 | 0.3030 |
+| Total training epochs (s) | 57.8026 | 2.1505 | 1.7953 |
+| Total data loading (s) | 54.0151 | 0.1282 | 0.1317 |
+| Total compute (s) | 3.4943 | 1.9094 | 1.5411 |
+| Total validation (s) | 64.5472 | 0.6114 | 0.5572 |
+| Final test (s) | 42.8768 | 0.1296 | 0.1305 |
+| Test accuracy | 77.1896% | 77.1896% | 77.1896% |
+| Test balanced accuracy | 78.8561% | 78.8561% | 78.8561% |
+| Accuracy excluding silence | 76.5874% | 76.5874% | 76.5874% |
+| Balanced accuracy excluding silence | 76.9339% | 76.9339% | 76.9339% |
+| Peak allocated VRAM (MiB) | 57.49 | 57.49 | 57.49 |
+
+Both cached runs reproduce the baseline test confusion
+matrix and final classification metrics.
+
+This demonstrates preserved aggregate classification
+results for this seed, not equivalence across all seeds
+or individual predictions.
+
+#### Cache Preparation and Storage Cost
+
+| Metric | Cache build | Cache reuse |
+|---|---:|---:|
+| Cache construction time (s) | 10.2034 | 0.0000 |
+| Total cache preparation (s) | 91.7731 | 6.4924 |
+| Complete process wall time (s) | 105.4067 | 16.7439 |
+| Feature and label arrays (MiB) | 24.0824 | 24.0824 |
+
+Cache preparation includes input hashing, cache
+construction where needed, and integrity validation.
+
+The construction time is included in preparation time
+and must not be added to it again.
+
+All three caches were reused without recomputing MFCC.
+All six cached feature and label files passed SHA-256
+verification.
+
+#### Interpretation and Limitations
+
+The measured training-epoch speedups relative to the
+historical uncached baseline are
+26.88x after cache construction and
+32.20x when reusing the cache.
+
+The measured reduction in aggregate training data-loading
+time is 99.76% for cache reuse.
+
+These speedups exclude cache preparation and process
+initialization.
+
+No complete process wall time was recorded for the
+historical uncached baseline. Therefore, an end-to-end
+speedup against that baseline is not established.
+
+Each configuration was measured once. Filesystem cache
+conditions were not controlled and the separate effects
+of disk I/O, MFCC extraction and initialization have
+not been isolated.
+
+No multi-exit training or research hypothesis validation
+is claimed by this experiment.
+
+#### Reproducibility and Evidence
+
+Historical uncached execution commit:
+
+08bb9cd2863b8cafe16f6e6f8ee1b07e1cb2e8dd
+
+Cached experiment execution commit:
+
+36d9403d2bccd139a8b228764c9225af200f1312
+
+The historical training SHA is retained in the local
+backup branch created before commit-history cleanup.
+Historical execution hashes are not replaced by the
+newly rewritten commit hashes.
+
+Evidence directory:
+
+pilot_logs/s02_mfcc_cache_seed42/
+
+The directory contains 15 public evidence files.
+The provenance manifest covers all 17 original files,
+including two checkpoints retained locally.
+
+Original SHA-256 hashes were verified before redaction.
+Only local path fields in the two config files were
+redacted. The cache arrays remain local.
