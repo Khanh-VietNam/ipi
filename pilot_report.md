@@ -728,3 +728,117 @@ Further work requires advisor review, literature-based
 novelty assessment, hardware calibration, complete
 intermittent inference simulation, and held-out
 multi-seed evaluation.
+
+
+### 10.14 Advisor Follow-up: Evaluation and Pilot Limitations
+
+#### Evaluation With and Without Silence
+
+The revised pilot uses a custom quota-based test set of
+4,704 samples:
+
+| Category | Samples | Proportion |
+|---|---:|---:|
+| Target keywords | 4074 | 86.61% |
+| Unknown | 509 | 10.82% |
+| Silence | 121 | 2.57% |
+| Total | 4704 | 100.00% |
+
+The silence class consists of 121 background-only windows
+from a single held-out recording, exercise_bike.wav, with
+50% overlap between adjacent windows.
+
+These correlated windows do not constitute 121 independent
+background recordings. Perfect silence recall therefore
+does not establish generalization to diverse background
+conditions and increases the reported balanced accuracy.
+
+Metrics recomputed from the saved test confusion matrix:
+
+| Metric | All 12 classes | Excluding true silence samples |
+|---|---:|---:|
+| Test samples | 4704 | 4583 |
+| Correct predictions | 3631 | 3510 |
+| Accuracy | 77.19% | 76.59% |
+| Balanced accuracy | 78.86% | 76.93% |
+
+Predictions of silence for non-silence samples remain errors.
+No predictions were changed and no model was retrained for
+this sensitivity analysis.
+
+The quota-based test protocol and custom silence construction
+prevent direct comparison with published results evaluated
+using the official test list without this sampling protocol.
+
+Source: pilot_logs/s02_revision_20261206/training_v2/test_metrics.json
+
+Source file SHA-256:
+
+bbe0ab0cb0c9e2cedf882434ad3660e64fb1239433a49bb8682b441911e45131
+
+The original experimental execution commit remains 08bb9cd.
+These metrics are a post-hoc analysis of the existing run.
+
+#### V_max Saturation Limitation
+
+The original bounded simulator pilot uses:
+
+- Mean harvested input power: 100 uW.
+- Maximum harvested input power: 200 uW.
+- Harvesting efficiency: 0.8.
+- Maximum effective harvested power: 160 uW.
+- Load power: 500 uW.
+- V_on: 3.0 V.
+- V_max: 3.3 V.
+
+Since the maximum effective harvested power is below the
+load power, the capacitor discharges whenever the load
+is active.
+
+The capacitor starts supplying the load near V_on, and the
+energy harvested within one simulation step is insufficient
+to bridge the gap to V_max.
+
+Consequently, the original pilot configuration does not
+exercise capacitor saturation at V_max.
+
+The identical logged results across 300 matched trace pairs
+are expected for this non-saturating operating regime.
+They do not constitute experimental validation of the
+V_max clipping or energy-spill implementation.
+
+Evidence for saturation behavior currently comes from the
+dedicated capacitor unit tests.
+
+A separate low-load experiment using P_load = 50 uW,
+including explicit spilled-energy logging, is required
+to exercise saturation in the simulator pilot.
+
+#### Trace Duration Limitation
+
+For a 60-second trace and mean dwell time of 30 seconds,
+the expected number of state changes is approximately two.
+
+The observed mean is 2.10 changes per trace.
+
+The broad on_fraction range of 0.000000 to 0.318933
+partly reflects short observation windows dominated by
+one or a few harvested-power states.
+
+This variation should not be interpreted as sufficient
+evidence of policy robustness across long-term energy
+conditions.
+
+For S03 policy evaluation, trace duration should be at
+least approximately ten times the mean dwell time.
+
+For example:
+
+| Mean dwell time | Minimum proposed trace duration |
+|---:|---:|
+| 3 s | 30 s |
+| 10 s | 100 s |
+| 30 s | 300 s |
+
+The existing 60-second pilot is retained as a development
+experiment and is not a held-out policy evaluation.
