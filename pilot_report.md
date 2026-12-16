@@ -970,3 +970,119 @@ including two checkpoints retained locally.
 Original SHA-256 hashes were verified before redaction.
 Only local path fields in the two config files were
 redacted. The cache arrays remain local.
+
+### 10.16 Paired Low-Load Capacitor Saturation Experiment
+
+#### Purpose and Configuration
+
+This experiment addresses the saturation limitation
+identified in Section 10.14 using a separate benchmark,
+sim.benchmark_saturation, and the existing bounded
+capacitor model.
+
+| Parameter | Control | Saturation |
+|---|---:|---:|
+| Load power (uW) | 500 | 50 |
+| Mean harvested power (uW) | 100 | 100 |
+| Maximum effective harvest (uW) | 160 | 160 |
+| Capacitance (uF) | 100 | 100 |
+| V_on (V) | 3.0 | 3.0 |
+| V_off (V) | 2.0 | 2.0 |
+| V_max (V) | 3.3 | 3.3 |
+| Harvesting efficiency | 0.8 | 0.8 |
+| Mean dwell time (s) | 10 | 10 |
+| Trace duration (s) | 60 | 60 |
+| Time step (s) | 0.001 | 0.001 |
+| Number of traces | 100 | 100 |
+| Seeds | 42-141 | 42-141 |
+
+Both configurations use identical T2 power traces,
+identified by SHA-256 hashes of the sampled power arrays.
+
+#### Results
+
+| Metric | Control 500 uW | Saturation 50 uW |
+|---|---:|---:|
+| Simulated steps | 6000000 | 6000000 |
+| Traces reaching V_max | 0 | 100 |
+| Traces with spill | 0 | 100 |
+| Saturation steps | 0 | 2966496 |
+| Spill steps | 0 | 2966496 |
+| Maximum voltage (V) | 3.00053329 | 3.30000000 |
+| Effective harvest (mJ) | 462.68256000 | 462.68256000 |
+| Consumed energy (mJ) | 451.05868000 | 219.24601000 |
+| Final stored energy (mJ) | 11.62388000 | 23.70755000 |
+| Spilled energy (mJ) | 0.00000000 | 219.72900000 |
+| Spill fraction | 0.0000% | 47.4902% |
+| Mean on_fraction | 0.150453 | 0.730847 |
+| Maximum absolute trace residual (J) | 9.580878e-15 | 1.434161e-14 |
+| Maximum step residual (J) | 3.252607e-19 | 3.252607e-19 |
+
+Energy totals are aggregated across 100 simulator
+runs per load configuration.
+
+The control does not reach V_max or spill energy.
+All 100 low-load traces reach V_max and spill energy.
+
+The low-load configuration spends
+49.44% of its simulated steps at V_max.
+
+Spill fraction is relative to effective harvested
+energy after applying eta.
+
+#### Energy Conservation and Validation
+
+Stored energy is independently calculated from
+voltage relative to V_off.
+
+At every step and over each complete trace:
+
+Initial stored energy + effective harvested energy
+= final stored energy + consumed energy + spilled energy.
+
+Absolute tolerances are 1e-12 J per step and
+1e-10 J per trace.
+
+All 12 million simulated steps passed the checks.
+All 200 cumulative trace energy balances were
+independently recomputed from the saved logs.
+
+All 25 capacitor and saturation regression tests passed,
+including a constant-power analytical reference test.
+
+#### Interpretation and Limitations
+
+This experiment exercises V_max clipping and energy
+spill that were inactive in the original high-load pilot.
+
+It validates simulator behavior under the tested
+conditions, not hardware behavior.
+
+The increase in on_fraction results from lower load
+power and does not demonstrate a policy improvement.
+
+The parameters remain illustrative and uncalibrated.
+No neural inference energy-efficiency or research
+hypothesis validation is claimed.
+
+The 60-second traces are development traces, not
+held-out policy evaluation traces.
+
+The recommendation of approximately ten mean dwell
+times remains applicable to S03.
+
+#### Reproducibility
+
+Execution commit: 7dd681f97eee8a7359665eb1b0b257f49ff83ea1
+
+Run from the repository root:
+
+    python -m sim.benchmark_saturation --output-dir OUTPUT_DIR
+
+Trace split: s02_pilot_dev.
+
+Evidence directory: pilot_logs/s02_saturation_seed42/
+
+All five original logs were verified using SHA-256.
+Published logs preserve the original bytes.
+The relative-path provenance manifest records their hashes.

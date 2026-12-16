@@ -1,0 +1,38 @@
+{
+  "control_500uW": {
+    "num_traces": 100,
+    "total_steps": 6000000,
+    "traces_reaching_vmax": 0,
+    "traces_with_spill": 0,
+    "total_saturation_steps": 0,
+    "total_spill_steps": 0,
+    "max_voltage_V": 3.0005332859343508,
+    "total_effective_harvested_J": 0.4626825599999047,
+    "total_consumed_J": 0.45105867999995863,
+    "total_final_stored_J": 0.011623880000000211,
+    "total_spilled_J": 0.0,
+    "spill_fraction": 0.0,
+    "mean_on_fraction": 0.150453,
+    "max_abs_energy_residual_J": 9.580877757819906e-15,
+    "max_step_residual_J": 3.2526065174565133e-19
+  },
+  "saturation_50uW": {
+    "num_traces": 100,
+    "total_steps": 6000000,
+    "traces_reaching_vmax": 100,
+    "traces_with_spill": 100,
+    "total_saturation_steps": 2966496,
+    "total_spill_steps": 2966496,
+    "max_voltage_V": 3.3,
+    "total_effective_harvested_J": 0.4626825599999047,
+    "total_consumed_J": 0.21924600999999067,
+    "total_final_stored_J": 0.023707550000001267,
+    "total_spilled_J": 0.21972900000012413,
+    "spill_fraction": 0.47490227425077225,
+    "mean_on_fraction": 0.7308468333333333,
+    "max_abs_energy_residual_J": 1.4341609497203756e-14,
+    "max_step_residual_J": 3.2526065174565133e-19
+  },
+  "matched_trace_pairs": 100,
+  "all_energy_checks_passed": true
+}
