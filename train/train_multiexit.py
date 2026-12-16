@@ -20,6 +20,7 @@ from torch.utils.data import DataLoader, Dataset, Subset
 
 from data.gsc import GSCDataset
 from models.backbones import DSCNN
+from train.mfcc_cache import prepare_mfcc_cache
 
 KEYWORDS = (
     "yes", "no", "up", "down", "left", "right",
@@ -158,6 +159,7 @@ def parse_args():
     parser.add_argument("--channels", type=int, default=64)
     parser.add_argument("--num-blocks", type=int, default=4)
     parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    parser.add_argument("--mfcc-cache-dir", default=None)
     args = parser.parse_args()
     if not 0 < args.fraction <= 1:
         parser.error("fraction must be in (0, 1]")
@@ -217,7 +219,7 @@ def train_one_epoch(model, loader, optimizer, criterion, device):
     data_loading_time += time.perf_counter() - t
 
     while True:
-        # WAV decoding, MFCC extraction and batch collation.
+        # Dataset access, feature loading/extraction and collation.
         t = time.perf_counter()
 
         try:
@@ -413,6 +415,23 @@ def main():
         if files_a & files_b:
             raise RuntimeError(f"Data overlap: {a} vs {b}")
 
+    cache_details = {}
+
+    if args.mfcc_cache_dir is not None:
+        for name, info in splits.items():
+            cached, details = prepare_mfcc_cache(
+                info["subset"],
+                info["samples"],
+                info["base"],
+                args.mfcc_cache_dir,
+            )
+            info["subset"] = cached
+            cache_details[name] = details
+            print(
+                "MFCC cache:", json.dumps(details),
+                flush=True,
+            )
+
     base = splits["train"]["base"]
     dataset = splits["train"]["dataset"]
     subset = splits["train"]["subset"]
@@ -484,7 +503,8 @@ def main():
         },
         "num_parameters": sum(p.numel() for p in model.parameters()),
         "num_workers": 0,
-        "mfcc_cache": False,
+        "mfcc_cache": args.mfcc_cache_dir is not None,
+        "mfcc_cache_details": cache_details,
         "timing_protocol": "synchronized_per_batch_wall_clock",
         "trace_split": None,  # No energy traces in the training pilot.
     }

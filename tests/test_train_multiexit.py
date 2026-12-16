@@ -144,7 +144,8 @@ def test_pilot_defaults(monkeypatch):
     assert args.epochs == 5
 
 
-def test_training_smoke_and_logs(gsc_root, tmp_path, monkeypatch):
+@pytest.mark.parametrize("use_cache", [False, True])
+def test_training_smoke_and_logs(gsc_root, tmp_path, monkeypatch, use_cache):
     output = tmp_path / "pilot"
     monkeypatch.setattr(sys, "argv", [
         "train_multiexit", "--data-root", str(gsc_root),
@@ -152,12 +153,26 @@ def test_training_smoke_and_logs(gsc_root, tmp_path, monkeypatch):
         "--fraction", "0.1", "--epochs", "1", "--seed", "42",
         "--channels", "8", "--num-blocks", "1", "--batch-size", "8",
     ])
+    if use_cache:
+        sys.argv.extend([
+            "--mfcc-cache-dir", str(tmp_path / "cache")
+        ])
+
     training.main()
 
     config = json.loads((output / "config.json").read_text())
     subset = json.loads((output / "train_subset.json").read_text())
     metrics = [json.loads(line) for line in (output / "metrics.jsonl").read_text().splitlines()]
     inference = json.loads((output / "inference.json").read_text())
+
+    assert config["mfcc_cache"] is use_cache
+
+    if use_cache:
+        details = config["mfcc_cache_details"]
+        assert set(details) == {"train", "validation", "test"}
+        assert all(
+            item["cache_bytes"] > 0 for item in details.values()
+        )
 
     assert config["num_classes"] == 12
     assert config["dataset_split"] == "official_train_validation_test"
@@ -213,3 +228,85 @@ def test_training_smoke_and_logs(gsc_root, tmp_path, monkeypatch):
     assert sum(
         sum(row) for row in test_metrics["confusion_matrix"]
     ) == len(testing["samples"])
+
+
+@pytest.mark.parametrize("split", ["train", "validation", "test"])
+def test_mfcc_cache_matches_direct_features(
+    gsc_root, tmp_path, monkeypatch, split
+):
+    from train.mfcc_cache import prepare_mfcc_cache
+
+    base = GSCDataset(split=split, root=gsc_root)
+    dataset = training.GSC12Dataset(base)
+    fraction = 0.1 if split == "train" else 1.0
+
+    subset, indices = training.select_subset(
+        dataset, fraction, 42
+    )
+    records = [dataset.records[i] for i in indices]
+
+    cached, first = prepare_mfcc_cache(
+        subset, records, base, tmp_path
+    )
+
+    assert first["cache_hit"] is False
+    assert first["cache_bytes"] > 0
+    assert len(cached) == len(subset)
+
+    for i in range(len(subset)):
+        direct, label = subset[i]
+        feature, cached_label = cached[i]
+
+        assert cached_label == label
+        assert torch.equal(feature, direct)
+
+    def fail_if_recomputed(self, index):
+        raise AssertionError("MFCC was recomputed on cache hit")
+
+    monkeypatch.setattr(
+        training.GSC12Dataset,
+        "__getitem__",
+        fail_if_recomputed,
+    )
+
+    reused, second = prepare_mfcc_cache(
+        subset, records, base, tmp_path
+    )
+
+    assert second["cache_hit"] is True
+    assert second["build_time_s"] == 0
+    assert second["cache_key"] == first["cache_key"]
+
+    for i in range(len(cached)):
+        assert torch.equal(reused[i][0], cached[i][0])
+        assert reused[i][1] == cached[i][1]
+
+
+def test_mfcc_cache_rejects_corrupted_file(gsc_root, tmp_path):
+    from train.mfcc_cache import prepare_mfcc_cache
+
+    base = GSCDataset(split="train", root=gsc_root)
+    dataset = training.GSC12Dataset(base)
+    subset, indices = training.select_subset(dataset, 0.1, 42)
+    records = [dataset.records[i] for i in indices]
+
+    cached, info = prepare_mfcc_cache(
+        subset, records, base, tmp_path
+    )
+    del cached
+
+    path = (
+        tmp_path / "train"
+        / info["cache_key"] / "features.npy"
+    )
+
+    with path.open("r+b") as stream:
+        stream.seek(-1, 2)
+        byte = stream.read(1)
+        stream.seek(-1, 2)
+        stream.write(bytes([byte[0] ^ 1]))
+
+    with pytest.raises(ValueError, match="checksum"):
+        prepare_mfcc_cache(
+            subset, records, base, tmp_path
+        )
